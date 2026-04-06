@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Spam Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero card">
+            <div class="hero-copy">
+                <p class="eyebrow">Email Security Workspace</p>
+                <h1>Spam Detector</h1>
+                <p class="hero-text">
+                    Analyze email content with ensemble scoring, heuristic checks, and readable word-level signals.
+                </p>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-pill">
+                    <span class="stat-label">Models</span>
+                    <strong>3</strong>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Uploads</span>
+                    <strong>.txt / .eml</strong>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Output</span>
+                    <strong>Live JSON API</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <section class="card section-gap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Input</p>
+                        <h2>Email Content</h2>
+                    </div>
+                    <label class="upload-button" for="emailFile">
+                        <input id="emailFile" type="file" accept=".txt,.eml" hidden>
+                        Upload File
+                    </label>
+                </div>
+
+                <div class="action-row">
+                    <button id="sampleSpam" class="button button-secondary" type="button">Load Demo Spam</button>
+                    <button id="sampleSafe" class="button button-secondary" type="button">Load Demo Safe</button>
+                    <button id="clearInput" class="button button-ghost" type="button">Clear</button>
+                </div>
+
+                <label class="field-block" for="emailText">Paste the email body</label>
+                <textarea
+                    id="emailText"
+                    class="email-input"
+                    placeholder="Paste the email text here..."
+                ></textarea>
+
+                <div class="footer-row">
+                    <p class="muted">Tip: longer emails usually produce better feature explanations.</p>
+                    <button id="analyzeBtn" class="button button-primary" type="button">Analyze Email</button>
+                </div>
+
+                <div id="errorBox" class="alert alert-error hidden"></div>
+            </section>
+
+            <aside class="card section-gap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Session</p>
+                        <h2>Dashboard</h2>
+                    </div>
+                </div>
+
+                <div class="mini-grid">
+                    <div class="mini-card">
+                        <span>Total analyzed</span>
+                        <strong id="dashboardTotal">0</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Spam-like</span>
+                        <strong id="dashboardSpam">0</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Safe</span>
+                        <strong id="dashboardHam">0</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Review queue</span>
+                        <strong id="dashboardReview">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <span class="muted">Validated accuracy</span>
+                    <strong id="dashboardAccuracy">Awaiting feedback</strong>
+                </div>
+
+                <div class="dashboard-card">
+                    <span class="muted">Feedback</span>
+                    <strong id="dashboardFeedback">0 correct / 0 incorrect</strong>
+                </div>
+            </aside>
+        </main>
+
+        <section id="loadingBox" class="card loading-card hidden">
+            <div class="spinner"></div>
+            <div>
+                <h2>Analyzing email</h2>
+                <p class="muted">Running model predictions and heuristics.</p>
+            </div>
+        </section>
+
+        <section id="resultSection" class="result-grid hidden">
+            <article class="card section-gap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Verdict</p>
+                        <h2>Classification Result</h2>
+                    </div>
+                    <span id="resultBadge" class="badge">Awaiting analysis</span>
+                </div>
+
+                <div class="result-hero">
+                    <div>
+                        <div id="resultLabel" class="result-label">No result yet</div>
+                        <p id="resultSummary" class="result-summary">Submit an email to see the classification summary.</p>
+                    </div>
+                    <div class="confidence-block">
+                        <span class="muted">Confidence</span>
+                        <strong id="resultConfidence">0%</strong>
+                    </div>
+                </div>
+
+                <div class="mini-grid">
+                    <div class="mini-card">
+                        <span>URLs</span>
+                        <strong id="featureUrls">0</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Emails</span>
+                        <strong id="featureEmails">0</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Risk terms</span>
+                        <strong id="featureRiskTerms">0</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Length</span>
+                        <strong id="featureLength">0</strong>
+                    </div>
+                </div>
+
+                <div class="feedback-row">
+                    <button id="feedbackCorrect" class="button button-secondary" type="button">Mark Correct</button>
+                    <button id="feedbackIncorrect" class="button button-secondary" type="button">Mark Incorrect</button>
+                </div>
+            </article>
+
+            <article class="card section-gap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Models</p>
+                        <h2>Score Breakdown</h2>
+                    </div>
+                </div>
+
+                <div id="modelScores" class="stack"></div>
+
+                <div class="dashboard-card">
+                    <span class="muted">Heuristic score</span>
+                    <strong id="heuristicScore">0%</strong>
+                </div>
+            </article>
+
+            <article class="card section-gap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Signals</p>
+                        <h2>Heuristic Triggers</h2>
+                    </div>
+                </div>
+                <div id="signalList" class="stack"></div>
+            </article>
+
+            <article class="card section-gap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Explainability</p>
+                        <h2>Top Influential Words</h2>
+                    </div>
+                </div>
+                <div id="topWords" class="stack"></div>
+            </article>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

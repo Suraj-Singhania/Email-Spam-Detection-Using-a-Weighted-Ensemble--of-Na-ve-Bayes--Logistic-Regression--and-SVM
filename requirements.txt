@@ -1,0 +1,10 @@
+# Web app
+Flask
+
+# NLP
+nltk
+
+# Data and model workflow
+numpy
+pandas
+scikit-learn
