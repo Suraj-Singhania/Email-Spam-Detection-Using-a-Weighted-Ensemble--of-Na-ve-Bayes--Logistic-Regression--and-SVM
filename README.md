@@ -17,6 +17,7 @@
 It combines multiple classifiers to improve accuracy and provides a clean, interactive web interface for real-time predictions.
 
 ---
+<img width="1138" height="725" alt="spam-detection" src="https://github.com/user-attachments/assets/e9b28f24-f336-41b3-8848-83cd9ef1d8db" />
 
 ## ✨ Features
 
